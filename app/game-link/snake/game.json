@@ -1,0 +1,47 @@
+{
+  "package": "com.com.stingraygames.SnakeCreate",
+  "link": {
+    "webAddress": "https://bartoszpolanczyk.com/game-link/snake",
+    "webParameter": "level=",
+    "appAddress": "snakecreator://import",
+    "appParameter": "data="
+  },
+  "wind": {
+    "stopWindProbability": 0.2,
+    "startWindProbability": 0.85,
+    "probabilityCheckIntervalSeconds": 3,
+    "standardWindVelocity": 0.02,
+    "minGustTime": 3,
+    "maxGustTime": 6,
+    "gustProbability": 0.3,
+    "gustVelocity": 0.35,
+    "windVelocityMultiplier": 1.2,
+    "windAdjustmentSeconds": 4
+  },
+  "clouds": [
+    {
+      "name": "cloud-1",
+      "x": 297,
+      "y": 650,
+      "width": 512,
+      "height": 256,
+      "squeeze": 0.05
+    },
+    {
+      "name": "cloud-2",
+      "x": -194,
+      "y": 0,
+      "width": 320,
+      "height": 160,
+      "squeeze": 0.08
+    },
+    {
+      "name": "cloud-3",
+      "x": 321,
+      "y": -650,
+      "width": 480,
+      "height": 160,
+      "squeeze": 0.08
+    }
+  ]
+}
