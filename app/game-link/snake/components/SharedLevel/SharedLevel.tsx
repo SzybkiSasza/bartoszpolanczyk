@@ -11,13 +11,11 @@ import { GameScreen } from '../GameScreen/GameScreen';
 import { Note, Title } from '../GameText/GameText';
 
 const GAME_NAME = 'Snake Creator';
-const LEVEL_TITLE = 'A friend sent you a level!';
 
 type Visit = { level: string | null; platform: Platform };
 
 export const SharedLevel: React.FC = () => {
-  // Unknown while the page is exported: only the browser knows the device and the level. Until
-  // then, show the title that nearly every visitor will keep.
+  // Unknown while the page is exported: only the browser knows the device and the level.
   const [visit, setVisit] = useState<Visit | null>(null);
 
   useEffect(() => {
@@ -31,9 +29,10 @@ export const SharedLevel: React.FC = () => {
 
   if (!visit) {
     return (
-      <GameScreen>
-        <Title>{LEVEL_TITLE}</Title>
+      <GameScreen isLoading>
         <noscript>
+          <Title>{GAME_NAME}</Title>
+          <br />
           <GameButton href={getStoreUrl(null)}>Get the game!</GameButton>
         </noscript>
       </GameScreen>
@@ -42,8 +41,8 @@ export const SharedLevel: React.FC = () => {
 
   const { level, platform } = visit;
   return (
-    <GameScreen>
-      <Title>{level ? LEVEL_TITLE : GAME_NAME}</Title>
+    <GameScreen isLoading={false}>
+      <Title>{level ? 'A friend sent you a level!' : GAME_NAME}</Title>
       {platform === 'android' && <AndroidActions key={level} level={level} />}
       {platform === 'computer' && <ComputerActions key={level} level={level} />}
       {platform === 'ios' && (

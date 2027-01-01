@@ -2,7 +2,7 @@ import { Metadata, Viewport } from 'next';
 import React from 'react';
 
 import { SharedLevel } from './components/SharedLevel/SharedLevel';
-import { ASSETS } from './theme';
+import { ASSETS, FIRST_PICTURES } from './theme';
 
 // Shared Snake Creator levels: /game-link/snake#level=<data>&v=1
 // QR codes that people already shared point here. Never move, rename or redirect this address.
@@ -26,6 +26,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#3c3cff' };
 
-const SnakeLinkPage: React.FC = () => <SharedLevel />;
+const SnakeLinkPage: React.FC = () => (
+  <>
+    {FIRST_PICTURES.map((url) => (
+      <link key={url} rel="preload" as="image" href={url} />
+    ))}
+    <SharedLevel />
+  </>
+);
 
 export default SnakeLinkPage;

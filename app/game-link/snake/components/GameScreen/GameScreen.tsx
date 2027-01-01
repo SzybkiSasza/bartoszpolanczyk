@@ -1,7 +1,9 @@
 import React from 'react';
-import styled, { createGlobalStyle } from 'styled-components';
+import styled, { createGlobalStyle, keyframes } from 'styled-components';
 
-import { ASSETS, roboto, u } from '../../theme';
+import { usePicturesReady } from '../../../utils/usePicturesReady';
+import { ASSETS, FIRST_PICTURES, roboto, u } from '../../theme';
+import { Text } from '../GameText/GameText';
 import { Sky } from '../Sky/Sky';
 
 // Shows when a phone scrolls past the end of the page.
@@ -21,7 +23,10 @@ const Screen = styled.div`
   text-align: center;
 `;
 
-const Content = styled.main`
+const Content = styled.main<{ $isVisible: boolean }>`
+  visibility: ${(props) => (props.$isVisible ? 'visible' : 'hidden')};
+  opacity: ${(props) => (props.$isVisible ? 1 : 0)};
+  transition: opacity 0.4s;
   position: relative;
   z-index: 1;
   min-height: 100vh;
@@ -66,41 +71,77 @@ const BoardContent = styled.div`
   gap: ${u(50)};
 `;
 
-/* The game's scanlines and darker corners, much softer on purpose: do not match the game here. */
+const pulse = keyframes`
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+`;
+
+/* Starts after a moment, so that it doesn't flash when everything loads quickly. */
+const Loading = styled(Text)`
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  animation: ${pulse} 0.7s 0.4s ease-in-out infinite alternate;
+`;
+
+/* The game's scanlines and darker corners, softer on purpose: do not match the game here. */
 const CrtOverlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
   background: radial-gradient(
-      ellipse 71% 71%,
-      transparent 35%,
-      rgb(0 0 0 / 0.04)
+      ellipse farthest-corner,
+      transparent 45%,
+      rgb(0 0 20 / 0.07) 70%,
+      rgb(0 0 20 / 0.26)
     ),
     repeating-linear-gradient(
-      rgb(0 0 0 / 0.05) 0,
-      rgb(0 0 0 / 0.05) ${u(0.45)},
+      rgb(0 0 0 / 0.085) 0,
+      rgb(0 0 0 / 0.085) ${u(0.45)},
       transparent ${u(2.36)},
       transparent ${u(6.73)},
-      rgb(0 0 0 / 0.05) ${u(8.64)},
-      rgb(0 0 0 / 0.05) ${u(9.09)}
+      rgb(0 0 0 / 0.085) ${u(8.64)},
+      rgb(0 0 0 / 0.085) ${u(9.09)}
     );
 `;
 
-/** Looks like the main menu of the game. The children go on the brick board. */
-export const GameScreen: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => (
-  <Screen className={roboto.className}>
-    <PageBackground />
-    <Sky />
-    <Content>
-      <Logo src={`${ASSETS}/logo.png`} width={864} height={288} alt="Snake" />
-      <Board>
-        <Bricks aria-hidden />
-        <BoardContent>{children}</BoardContent>
-      </Board>
-    </Content>
-    <CrtOverlay aria-hidden />
-  </Screen>
-);
+type Props = { children: React.ReactNode; isLoading: boolean };
+
+/**
+ * Looks like the main menu of the game. The children go on the brick board. Everything fades in
+ * together, once isLoading is false and the pictures are there.
+ */
+export const GameScreen: React.FC<Props> = ({ children, isLoading }) => {
+  const arePicturesReady = usePicturesReady(FIRST_PICTURES);
+  const isVisible = !isLoading && arePicturesReady;
+
+  return (
+    <Screen className={roboto.className}>
+      <PageBackground />
+      <Sky hasClouds={isVisible} />
+      {!isVisible && <Loading data-loading>Loading...</Loading>}
+      <noscript>
+        <style>
+          {
+            'main { visibility: visible !important; opacity: 1 !important; } [data-loading] { display: none !important; }'
+          }
+        </style>
+      </noscript>
+      <Content $isVisible={isVisible}>
+        <Logo src={`${ASSETS}/logo.png`} width={864} height={288} alt="Snake" />
+        <Board>
+          <Bricks aria-hidden />
+          <BoardContent>{children}</BoardContent>
+        </Board>
+      </Content>
+      <CrtOverlay aria-hidden />
+    </Screen>
+  );
+};
