@@ -1,0 +1,205 @@
+<!doctype html>
+<!--
+  Landing page for shared Snake Creator levels: /game-link/snake#level=<data>&v=1
+
+  Plain HTML on purpose: it must keep working whatever happens to the rest of the site, because
+  QR codes that people already shared point here. Never move, rename or redirect this address.
+  The level stays after the "#", so it is never sent to this server.
+  Design and rules: docs/specs/level-sharing.md in the snake repository.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snake Creator: a level for you</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1e96ff" />
+    <meta name="description" content="Someone shared a Snake Creator level with you. Can you beat it?" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Can you beat this Snake Creator level?" />
+    <meta property="og:description" content="Open the link to play it." />
+    <meta property="og:image" content="https://bartoszpolanczyk.com/game-link/snake.png" />
+    <link rel="icon" href="/game-link/snake.png" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+        background: #1e96ff;
+        color: #fff;
+        font: 700 17px/1.5 'Courier New', ui-monospace, monospace;
+        text-align: center;
+      }
+      main { width: 100%; max-width: 400px; display: grid; gap: 16px; }
+      img { width: 176px; height: 176px; margin: 0 auto; image-rendering: pixelated; }
+      h1 { font-size: 26px; line-height: 1.25; text-shadow: 2px 2px 0 #0b4f8f; }
+      p, h1 { overflow-wrap: break-word; }
+      .button {
+        display: block;
+        width: 100%;
+        padding: 15px 12px;
+        border: 3px solid #143d00;
+        background: #7dff00;
+        color: #143d00;
+        font: inherit;
+        font-size: 18px;
+        text-decoration: none;
+        box-shadow: 0 5px 0 #143d00;
+        cursor: pointer;
+      }
+      .button:active { transform: translateY(4px); box-shadow: 0 1px 0 #143d00; }
+      .button.second { background: #fff; color: #0b3a68; border-color: #0b3a68; box-shadow: 0 5px 0 #0b3a68; }
+      .button.second:active { box-shadow: 0 1px 0 #0b3a68; }
+      .button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      .note { padding: 12px; background: #0b3a68; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/game-link/snake.png" width="176" height="176" alt="" />
+      <h1 id="title">Snake Creator</h1>
+
+      <section id="android" hidden style="display: grid; gap: 16px">
+        <p id="android-text" role="status"></p>
+        <a class="button" id="get">Get the game</a>
+        <a class="button second" id="open">I already have the game</a>
+        <p id="android-hint">After installing, the game opens on this level. If it doesn't, open the same link again.</p>
+      </section>
+
+      <section id="computer" hidden style="display: grid; gap: 16px">
+        <p id="computer-text"></p>
+        <a class="button" data-itch href="https://stingraygamedev.itch.io/snake-creator" target="_blank" rel="noopener">Play in browser</a>
+        <a class="button second" data-itch href="https://stingraygamedev.itch.io/snake-creator#download" target="_blank" rel="noopener">Download for Windows</a>
+        <p class="note" id="copied" role="status" hidden></p>
+      </section>
+
+      <section id="ios" hidden>
+        <p>Snake Creator isn't available on iPhone or iPad yet. Open this link on an Android phone or a computer.</p>
+      </section>
+
+      <noscript>
+        <p>
+          <a class="button" href="https://play.google.com/store/apps/details?id=com.com.stingraygames.SnakeCreate">Get the game on Google Play</a>
+        </p>
+      </noscript>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var PACKAGE = 'com.com.stingraygames.SnakeCreate'; // The double "com." is real.
+        var REDIRECT_DELAY_MS = 800;
+        var REDIRECTED_KEY = 'snake-redirected';
+
+        var $ = function (id) { return document.getElementById(id); };
+        var show = function (id) { $(id).hidden = false; };
+
+        function readLevel() {
+          // Only Base64URL characters are accepted, so the value is safe inside other links.
+          var match = /(?:^#|&)level=([A-Za-z0-9_-]{20,6000})(?:&|$)/.exec(location.hash);
+          return match ? match[1] : null;
+        }
+
+        function getPlatform() {
+          var agent = navigator.userAgent;
+          if (/Android/i.test(agent)) return 'android';
+          // iPads report themselves as Macs, but Macs have no touch screen.
+          if (/iPhone|iPad|iPod/i.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) return 'ios';
+          return 'computer';
+        }
+
+        function getStoreUrl(level) {
+          var referrer = 'utm_source=share&utm_medium=level_link' + (level ? '&level=' + level : '');
+          return 'https://play.google.com/store/apps/details?id=' + PACKAGE + '&referrer=' + encodeURIComponent(referrer);
+        }
+
+        // Opens the game, or the Play Store if the game isn't installed. Browsers only allow this
+        // after a tap. "snakecreator" links are also understood by older versions of the game.
+        function getOpenUrl(level) {
+          return 'intent://import?data=' + level + '#Intent;scheme=snakecreator;package=' + PACKAGE +
+            ';S.browser_fallback_url=' + encodeURIComponent(getStoreUrl(level)) + ';end';
+        }
+
+        // Redirecting only once keeps the Back button working.
+        function shouldRedirect() {
+          try {
+            if (sessionStorage.getItem(REDIRECTED_KEY) === location.hash + '!') return false;
+            sessionStorage.setItem(REDIRECTED_KEY, location.hash + '!');
+            return true;
+          } catch (e) {
+            return false; // Storage is blocked: the button still works.
+          }
+        }
+
+        function setUpAndroid(level) {
+          var storeUrl = getStoreUrl(level);
+          $('get').href = storeUrl;
+          if (level) {
+            $('get').textContent = 'Get the game and play';
+            $('open').href = getOpenUrl(level);
+          }
+          $('open').hidden = !level;
+          $('android-hint').hidden = !level;
+
+          var idleText = level ? 'Play it on your phone for free.' : 'Get the game for free on Google Play.';
+          $('android-text').textContent = idleText;
+          show('android');
+
+          if (shouldRedirect()) {
+            $('android-text').textContent = 'Taking you to the Play Store...';
+            var timer = setTimeout(function () {
+              $('android-text').textContent = idleText;
+              location.href = storeUrl;
+            }, REDIRECT_DELAY_MS);
+            $('open').addEventListener('click', function () { clearTimeout(timer); });
+          }
+        }
+
+        function copyText(text) {
+          // The older method runs first because it finishes before the new tab takes the focus.
+          var area = document.createElement('textarea');
+          area.value = text;
+          area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+          document.body.appendChild(area);
+          area.select();
+          var done = false;
+          try { done = document.execCommand('copy'); } catch (e) { /* Falls through. */ }
+          area.remove();
+          if (!done && navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
+        }
+
+        function setUpComputer(level) {
+          $('computer-text').textContent = level
+            ? 'Both buttons copy the level, so you can paste it into the game.'
+            : 'Play it on your computer for free.';
+          document.querySelectorAll('[data-itch]').forEach(function (link) {
+            link.addEventListener('click', function () {
+              if (!level) return;
+              copyText('snakecreator://import?data=' + level);
+              $('copied').textContent = 'Level copied! In the game, open CREATE and press the import button. If it asks for the level, press Ctrl+V.';
+              show('copied');
+            });
+          });
+          show('computer');
+        }
+
+        function start() {
+          var level = readLevel();
+          if (level) $('title').textContent = 'A friend sent you a level!';
+          var platform = getPlatform();
+          if (platform === 'android') setUpAndroid(level);
+          else if (platform === 'computer') setUpComputer(level);
+          else show('ios');
+        }
+
+        // Opening another level in the same tab only changes the part after "#".
+        addEventListener('hashchange', function () { location.reload(); });
+        start();
+      })();
+    </script>
+  </body>
+</html>

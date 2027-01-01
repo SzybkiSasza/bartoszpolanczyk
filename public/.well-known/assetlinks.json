@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.com.stingraygames.SnakeCreate",
+      "sha256_cert_fingerprints": [
+        "47:82:A2:BA:0D:18:AE:56:49:A4:E0:68:83:9B:6E:44:BF:D2:74:05:F5:29:6B:FD:4D:97:79:C0:0E:4B:7C:7C",
+        "A8:29:F9:A5:01:5C:F9:F8:B4:6D:48:49:9F:79:14:57:A0:A9:84:0C:64:90:56:22:A1:8D:C0:01:2D:FC:C1:AC"
+      ]
+    }
+  }
+]
