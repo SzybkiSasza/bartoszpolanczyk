@@ -59,18 +59,18 @@
         background-size: auto 100%;
         will-change: transform;
       }
-      /* The game's scanlines and darker corners at its default strength. */
+      /* The game's scanlines and darker corners, much softer so that text stays clear. */
       .crt {
         z-index: 2;
         background:
-          radial-gradient(ellipse 71% 71%, transparent 35%, rgb(0 0 0 / 0.1)),
+          radial-gradient(ellipse 71% 71%, transparent 35%, rgb(0 0 0 / 0.04)),
           repeating-linear-gradient(
-            rgb(0 0 0 / 0.18) 0,
-            rgb(0 0 0 / 0.18) calc(0.45 * var(--u)),
+            rgb(0 0 0 / 0.05) 0,
+            rgb(0 0 0 / 0.05) calc(0.45 * var(--u)),
             transparent calc(2.36 * var(--u)),
             transparent calc(6.73 * var(--u)),
-            rgb(0 0 0 / 0.18) calc(8.64 * var(--u)),
-            rgb(0 0 0 / 0.18) calc(9.09 * var(--u))
+            rgb(0 0 0 / 0.05) calc(8.64 * var(--u)),
+            rgb(0 0 0 / 0.05) calc(9.09 * var(--u))
           );
       }
 
