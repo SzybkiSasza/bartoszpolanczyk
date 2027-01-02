@@ -26,6 +26,8 @@ export const BrowserGame: React.FC<{ level: string | null }> = ({ level }) => {
         (source as Window).postMessage(OPEN_LINK + getAppUrl(level), origin);
       }
     };
+    // sendLevel checks the origin with GAME_ORIGIN, which the rule does not recognise.
+    // nosemgrep
     window.addEventListener('message', sendLevel);
     return () => window.removeEventListener('message', sendLevel);
   }, [level]);

@@ -8,13 +8,15 @@ export const ITCH_URL = 'https://stingraygamedev.itch.io/snake-creator';
 export const ITCH_EMBED_URL =
   'https://itch.io/embed-upload/16741214?color=1e96ff';
 
+const getHashParts = () => window.location.hash.slice(1).split('&');
+
 /** The level from the address. It stays after the "#", so it is never sent to a server. */
 export const readLevel = (): string | null => {
   // Only Base64URL characters are accepted, so the value is safe inside other links.
-  const match = new RegExp(
-    `(?:^#|&)${game.link.webParameter}([A-Za-z0-9_-]{20,6000})(?:&|$)`,
-  ).exec(window.location.hash);
-  return match ? match[1] : null;
+  const level = getHashParts()
+    .find((part) => part.startsWith(game.link.webParameter))
+    ?.slice(game.link.webParameter.length);
+  return level && /^[A-Za-z0-9_-]{20,6000}$/.test(level) ? level : null;
 };
 
 const PLAY = 'play=1';
@@ -23,8 +25,7 @@ const PLAY = 'play=1';
 export const getPlayHash = (level: string | null) =>
   `#${level ? `${game.link.webParameter}${level}&` : ''}${PLAY}`;
 
-export const readIsPlaying = () =>
-  window.location.hash.slice(1).split('&').includes(PLAY);
+export const readIsPlaying = () => getHashParts().includes(PLAY);
 
 /** With a level, the game opens it after the installation. */
 export const getStoreUrl = (level: string | null) => {

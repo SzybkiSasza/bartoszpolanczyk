@@ -13,7 +13,11 @@ const STRETCH_SPEED = 0.1 / wind.windVelocityMultiplier;
 const STRETCH_FRAMES = [0, 1, 2, 3, 4, 2, 3, 4];
 const STRETCH_FRAMES_PER_SECOND = 20;
 
-const random = (min: number, max: number) => min + Math.random() * (max - min);
+const random = (min: number, max: number) =>
+  // Only moves clouds, so it does not have to be unpredictable.
+  // nosemgrep
+  min + Math.random() * (max - min);
+const isLikely = (probability: number) => random(0, 1) < probability;
 const getSeconds = () => performance.now() / 1000;
 const ease = (ratio: number) =>
   Math.sin((Math.min(Math.max(ratio, 0), 1) * Math.PI) / 2);
@@ -43,7 +47,7 @@ export const startClouds = (elements: HTMLElement[]) => {
   let gustSeconds = 0;
   let strength = 0;
   let lastCheck = getSeconds();
-  let direction = Math.random() > 0.5 ? 1 : -1;
+  let direction = isLikely(0.5) ? 1 : -1;
 
   const changeState = (next: WindState, now: number) => {
     state = next;
@@ -81,15 +85,15 @@ export const startClouds = (elements: HTMLElement[]) => {
         break;
       case 'stopped':
         strength = 0;
-        if (isCheckDue && Math.random() < wind.startWindProbability) {
-          direction = Math.random() > 0.5 ? 1 : -1;
+        if (isCheckDue && isLikely(wind.startWindProbability)) {
+          direction = isLikely(0.5) ? 1 : -1;
           changeState('starting', now);
         }
         break;
       case 'blowing':
-        if (isCheckDue && Math.random() < wind.gustProbability) {
+        if (isCheckDue && isLikely(wind.gustProbability)) {
           changeState('gust', now);
-        } else if (isCheckDue && Math.random() < wind.stopWindProbability) {
+        } else if (isCheckDue && isLikely(wind.stopWindProbability)) {
           changeState('stopping', now);
         }
         break;
