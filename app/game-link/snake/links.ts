@@ -4,6 +4,10 @@ const PLAY_STORE = `https://play.google.com/store/apps/details?id=${game.package
 
 export const ITCH_URL = 'https://stingraygamedev.itch.io/snake-creator';
 
+/** The number is the browser version's upload on itch.io. It stays when that upload is updated. */
+export const ITCH_EMBED_URL =
+  'https://itch.io/embed-upload/16741214?color=1e96ff';
+
 /** The level from the address. It stays after the "#", so it is never sent to a server. */
 export const readLevel = (): string | null => {
   // Only Base64URL characters are accepted, so the value is safe inside other links.
@@ -12,6 +16,15 @@ export const readLevel = (): string | null => {
   ).exec(window.location.hash);
   return match ? match[1] : null;
 };
+
+const PLAY = 'play=1';
+
+/** The same page, showing the browser version. The Back button returns to the menu. */
+export const getPlayHash = (level: string | null) =>
+  `#${level ? `${game.link.webParameter}${level}&` : ''}${PLAY}`;
+
+export const readIsPlaying = () =>
+  window.location.hash.slice(1).split('&').includes(PLAY);
 
 /** With a level, the game opens it after the installation. */
 export const getStoreUrl = (level: string | null) => {

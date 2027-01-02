@@ -3,16 +3,18 @@
 import React, { useEffect, useState } from 'react';
 
 import { getPlatform, Platform } from '../../../utils/platform';
-import { getStoreUrl, readLevel } from '../../links';
+import { getStoreUrl, readIsPlaying, readLevel } from '../../links';
 import { AndroidActions } from '../AndroidActions/AndroidActions';
+import { AppleActions } from '../AppleActions/AppleActions';
+import { BrowserGame } from '../BrowserGame/BrowserGame';
 import { ComputerActions } from '../ComputerActions/ComputerActions';
 import { GameButton } from '../GameButton/GameButton';
 import { GameScreen } from '../GameScreen/GameScreen';
-import { Note, Title } from '../GameText/GameText';
+import { Title } from '../GameText/GameText';
 
 const GAME_NAME = 'Snake Creator';
 
-type Visit = { level: string | null; platform: Platform };
+type Visit = { isPlaying: boolean; level: string | null; platform: Platform };
 
 export const SharedLevel: React.FC = () => {
   // Unknown while the page is exported: only the browser knows the device and the level.
@@ -20,7 +22,11 @@ export const SharedLevel: React.FC = () => {
 
   useEffect(() => {
     const readVisit = () =>
-      setVisit({ level: readLevel(), platform: getPlatform() });
+      setVisit({
+        isPlaying: readIsPlaying(),
+        level: readLevel(),
+        platform: getPlatform(),
+      });
     readVisit();
     // Opening another level in the same tab only changes the part after "#".
     window.addEventListener('hashchange', readVisit);
@@ -39,18 +45,18 @@ export const SharedLevel: React.FC = () => {
     );
   }
 
-  const { level, platform } = visit;
+  const { isPlaying, level, platform } = visit;
+  // Only where there is no app to install.
+  if (isPlaying && platform === 'ios') {
+    return <BrowserGame level={level} />;
+  }
+
   return (
     <GameScreen isLoading={false}>
       <Title>{level ? 'A friend sent you a level!' : GAME_NAME}</Title>
       {platform === 'android' && <AndroidActions key={level} level={level} />}
       {platform === 'computer' && <ComputerActions key={level} level={level} />}
-      {platform === 'ios' && (
-        <Note>
-          {GAME_NAME} isn&apos;t available on iPhone or iPad yet. Open this link
-          on an Android phone or a computer.
-        </Note>
-      )}
+      {platform === 'ios' && <AppleActions key={level} level={level} />}
     </GameScreen>
   );
 };
